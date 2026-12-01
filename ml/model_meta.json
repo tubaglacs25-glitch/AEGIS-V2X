@@ -1,0 +1,232 @@
+{
+  "available": true,
+  "algorithm": "Tuned Gradient Boosting",
+  "optimal_threshold": 0.44,
+  "train_size": 9600,
+  "test_size": 2400,
+  "positive_rate": 0.2414,
+  "accuracy": 0.9308,
+  "precision": 0.8904,
+  "recall": 0.8135,
+  "f1": 0.8502,
+  "auc_roc": 0.9802,
+  "pr_auc": 0.949,
+  "confusion_matrix": [
+    [
+      1763,
+      58
+    ],
+    [
+      108,
+      471
+    ]
+  ],
+  "best_params": {
+    "learning_rate": 0.08,
+    "max_depth": 3,
+    "n_estimators": 220,
+    "subsample": 1.0
+  },
+  "benchmark": [
+    {
+      "model": "Gradient Boosting",
+      "cv_accuracy": 94.42,
+      "cv_roc_auc": 0.9839,
+      "test_accuracy": 93.83,
+      "test_precision": 93.01,
+      "test_recall": 80.48,
+      "test_f1": 0.863,
+      "test_roc_auc": 0.9806,
+      "fit_sec": 13.13
+    },
+    {
+      "model": "Random Forest",
+      "cv_accuracy": 92.9,
+      "cv_roc_auc": 0.9807,
+      "test_accuracy": 92.46,
+      "test_precision": 82.62,
+      "test_recall": 87.05,
+      "test_f1": 0.8478,
+      "test_roc_auc": 0.9781,
+      "fit_sec": 5.79
+    },
+    {
+      "model": "SVM (RBF Kernel)",
+      "cv_accuracy": 92.33,
+      "cv_roc_auc": 0.9783,
+      "test_accuracy": 91.71,
+      "test_precision": 78.79,
+      "test_recall": 89.81,
+      "test_f1": 0.8394,
+      "test_roc_auc": 0.9752,
+      "fit_sec": 10.05
+    },
+    {
+      "model": "Logistic Regression",
+      "cv_accuracy": 90.97,
+      "cv_roc_auc": 0.974,
+      "test_accuracy": 90.62,
+      "test_precision": 76.03,
+      "test_recall": 89.29,
+      "test_f1": 0.8213,
+      "test_roc_auc": 0.9708,
+      "fit_sec": 4.7
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "speed_kmh",
+      "importance": 0.0938,
+      "std": 0.0034
+    },
+    {
+      "feature": "wet_speed_risk",
+      "importance": 0.0124,
+      "std": 0.0011
+    },
+    {
+      "feature": "time_hour",
+      "importance": 0.0098,
+      "std": 0.0008
+    },
+    {
+      "feature": "impact_g_excess",
+      "importance": 0.0093,
+      "std": 0.0011
+    },
+    {
+      "feature": "driver_fatigue",
+      "importance": 0.0072,
+      "std": 0.0006
+    },
+    {
+      "feature": "speed_to_vis_ratio",
+      "importance": 0.0065,
+      "std": 0.001
+    },
+    {
+      "feature": "road_type",
+      "importance": 0.0039,
+      "std": 0.0005
+    },
+    {
+      "feature": "acc_x",
+      "importance": 0.003,
+      "std": 0.0007
+    },
+    {
+      "feature": "log_visibility",
+      "importance": 0.0029,
+      "std": 0.0005
+    },
+    {
+      "feature": "night_fatigue_risk",
+      "importance": 0.0027,
+      "std": 0.0003
+    },
+    {
+      "feature": "state_burden_index",
+      "importance": 0.0021,
+      "std": 0.0005
+    },
+    {
+      "feature": "motion_intensity",
+      "importance": 0.0016,
+      "std": 0.0003
+    },
+    {
+      "feature": "is_night",
+      "importance": 0.0014,
+      "std": 0.0003
+    },
+    {
+      "feature": "visibility_m",
+      "importance": 0.0012,
+      "std": 0.0003
+    },
+    {
+      "feature": "acc_y",
+      "importance": 0.0009,
+      "std": 0.0003
+    },
+    {
+      "feature": "traffic_level",
+      "importance": 0.0007,
+      "std": 0.0005
+    },
+    {
+      "feature": "acc_lateral_mag",
+      "importance": 0.0004,
+      "std": 0.0002
+    },
+    {
+      "feature": "rain",
+      "importance": 0.0002,
+      "std": 0.0001
+    },
+    {
+      "feature": "acc_z",
+      "importance": 0.0002,
+      "std": 0.0003
+    },
+    {
+      "feature": "fog",
+      "importance": 0.0001,
+      "std": 0.0001
+    },
+    {
+      "feature": "gyro_x",
+      "importance": 0.0001,
+      "std": 0.0001
+    },
+    {
+      "feature": "gyro_z",
+      "importance": 0.0001,
+      "std": 0.0001
+    },
+    {
+      "feature": "gyro_mag",
+      "importance": 0.0001,
+      "std": 0.0001
+    },
+    {
+      "feature": "gyro_y",
+      "importance": -0.0001,
+      "std": 0.0001
+    }
+  ],
+  "features": [
+    "speed_kmh",
+    "visibility_m",
+    "log_visibility",
+    "speed_to_vis_ratio",
+    "time_hour",
+    "is_night",
+    "rain",
+    "fog",
+    "driver_fatigue",
+    "night_fatigue_risk",
+    "wet_speed_risk",
+    "state_burden_index",
+    "acc_x",
+    "acc_y",
+    "acc_z",
+    "gyro_x",
+    "gyro_y",
+    "gyro_z",
+    "motion_intensity",
+    "acc_lateral_mag",
+    "gyro_mag",
+    "impact_g_excess",
+    "road_type",
+    "traffic_level"
+  ],
+  "dataset_summary": {
+    "imu_source": "road_accident_imu_dataset_8000.csv",
+    "imu_rows": 8000,
+    "imu_crash_events": 1000,
+    "augmented_rows": 4000,
+    "total_rows": 12000
+  },
+  "note": "Trained on 8,000 MPU-6050 IMU crash records (road_accident_imu_dataset_8000.csv) enriched with MoRTH 2024 state burden + 4,000 augmented roadway telemetry samples."
+}

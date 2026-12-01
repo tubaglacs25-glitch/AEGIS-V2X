@@ -1,0 +1,12 @@
+{
+  "name": "aegis-v2x",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AEGIS-V2X — Connected Road Safety, IMU Crash Telemetry & ML Risk Intelligence",
+  "scripts": {
+    "dev": "python app.py",
+    "start": "python app.py",
+    "train": "python ml/train.py",
+    "notebook": "python -m jupyter notebook ml/aegis_ml_pipeline.ipynb"
+  }
+}

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS·V2X — Intelligent Road Safety</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-icon.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/css/globals.css" />
+  <link rel="stylesheet" href="/static/css/aegis.css" />
+</head>
+<body data-operator="{{ operator_name }}" data-demo="{{ 'true' if is_demo else 'false' }}">
+
+  <!-- ── INTRO PRODUCT FILM (optional replay & first-visit) ── -->
+  <div id="aegis-intro" class="aegis-intro" aria-label="AEGIS-V2X product introduction" style="display:none">
+    <div class="intro-grain" aria-hidden="true"></div>
+    <header class="intro-topline">
+      <a class="intro-wordmark" href="/" aria-label="AEGIS V2X home">
+        <span class="intro-shield">A</span>
+        <span>AEGIS<span class="intro-dot">·</span>V2X</span>
+      </a>
+      <div class="intro-counter">
+        <span>PRODUCT FILM</span><i></i>
+        <span id="scene-num">01</span> <small>/ 05</small>
+      </div>
+      <button class="intro-skip" id="skip-intro" type="button">
+        Skip intro
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+      </button>
+    </header>
+
+    <div class="intro-visual visual-road" id="intro-visual" aria-hidden="true"></div>
+
+    <section class="intro-copy" id="intro-copy" aria-live="polite">
+      <p class="intro-kicker"><span></span><em id="scene-kicker" style="font-style:normal">THE MOMENT BEFORE</em></p>
+      <h1 id="scene-title">Every second matters.</h1>
+      <p class="intro-description" id="scene-copy">On a road that never sleeps, one moment can change everything.</p>
+      <p class="intro-tagline" id="scene-tagline" style="display:none">Safer Roads. Faster Response. Smarter Mobility.</p>
+    </section>
+
+    <footer class="intro-footer">
+      <div class="intro-progress" id="intro-progress">
+        <span class="is-active"><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span>
+      </div>
+      <button class="intro-continue" id="intro-next" type="button">
+        <span id="intro-next-label">Continue</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </footer>
+    <span class="intro-sound-note">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      SILENT BY DESIGN
+    </span>
+  </div>
+
+  <!-- ── MAIN DASHBOARD SHELL ── -->
+  <main id="app-shell" class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="brand-road"></span>
+        </div>
+        <div>
+          <strong>AEGIS<span>·</span>V2X</strong>
+          <small>CONNECTED ROAD SAFETY</small>
+        </div>
+      </div>
+
+      <div class="workspace-label">
+        WORKSPACE
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="network-card">
+        <span class="pulse"></span>
+        <div><b>National network</b><small>India · ML + demo env</small></div>
+        <span class="online-dot"></span>
+      </div>
+
+      <p class="nav-caption">OPERATIONS</p>
+      <nav aria-label="Primary navigation">
+        <button class="nav-link selected" data-section="Overview" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span data-i18n="nav_overview">Overview</span>
+        </button>
+        <button class="nav-link" data-section="Driver" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          <span data-i18n="nav_driver">Driver</span>
+        </button>
+        <button class="nav-link" data-section="Authority" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          <span data-i18n="nav_authority">Authority</span>
+        </button>
+        <button class="nav-link" data-section="Hospitals" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>
+          <span data-i18n="nav_hospitals">Hospitals</span>
+          <i class="nav-notice" id="hospital-notice" style="display:none"></i>
+        </button>
+        <button class="nav-link" data-section="Analytics" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span data-i18n="nav_analytics">Analytics</span>
+        </button>
+        <button class="nav-link" data-section="ML" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+          <span data-i18n="nav_ml">ML Risk Lab</span>
+          <em class="nav-ml-pill" id="sidebar-ml-pill">ML</em>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="edge-mini">
+          <div class="mini-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+          </div>
+          <div><b>Edge network</b><small>12 simulated nodes</small></div>
+          <span class="status-live">●</span>
+        </div>
+
+        <button class="profile sign-out-button" id="profile-btn" type="button" aria-label="Account actions">
+          <div class="avatar" id="user-avatar">DV</div>
+          <div>
+            <b id="user-name">{{ operator_name }}</b>
+            <small id="user-role">{{ 'Guest access' if is_demo else 'Safety command' }}</small>
+          </div>
+          {% if is_demo %}
+          <span class="demo-profile-badge">DEMO</span>
+          {% else %}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          {% endif %}
+        </button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div class="crumb"><span>AEGIS</span><span class="slash">/</span><b id="section-label">Overview</b></div>
+        <div class="top-actions">
+          {% if is_demo %}
+          <span class="demo-topbar-tag">GUEST DEMO</span>
+          <a href="/sign-in" class="demo-signin-link">Sign in</a>
+          {% endif %}
+          <span class="system-live"><i></i> <span id="ml-topbar-status">ML Engine Ready</span></span>
+          <button class="icon-button" id="notif-btn" type="button" aria-label="Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <button class="icon-button" id="theme-btn" type="button" aria-label="Toggle color theme">
+            <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button class="lang-button" id="lang-btn" type="button">
+            <span id="lang-label">EN</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span><span id="heading-eyebrow">TUESDAY, 01 DECEMBER 2026</span></div>
+            <h1 id="heading-title">Good morning, operator.</h1>
+            <p id="heading-sub">Your road network at a glance. Stay ahead of risk.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="period-select">2024 annual <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+            <button class="outline-button" id="replay-intro-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Replay intro
+            </button>
+            <a class="outline-button" id="export-btn" href="/api/export-report" download="aegis-v2x-2024-report.json">
+              Export report
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="notice" id="notice-bar" style="display:none" role="status">
+          <span id="notice-text"></span>
+          <button id="dismiss-notice" type="button" aria-label="Dismiss">×</button>
+        </div>
+
+        {% if is_demo %}
+        <div class="demo-mode-banner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          DEMO MODE <span>Explore the full dashboard and live ML risk predictor without an account. Alerts and dispatches are simulations only.</span>
+        </div>
+        {% endif %}
+
+        <div class="incident-banner" id="incident-banner" style="display:none">
+          <div class="incident-mark">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <b>Demo incident AG-24-118 · <span id="incident-status-text">Simulated response in progress</span></b>
+            <small id="incident-loc-sub">Demo location · New Delhi · Family and hospital notifications are simulated only</small>
+          </div>
+          <span class="incident-status" id="incident-badge">EN ROUTE</span>
+        </div>
+
+        <!-- ── OVERVIEW ── -->
+        <div id="section-Overview" class="section-content">
+          <div class="metric-grid" id="metric-grid-overview"></div>
+          <div class="dashboard-grid">
+            <section class="panel trend-panel">
+              <div class="panel-header">
+                <div><h2 data-i18n="trend_title">National road safety</h2><p data-i18n="trend_sub">Reported totals · 2020–2024</p></div>
+                <span class="source-tag">OFFICIAL REPORT</span>
+              </div>
+              <div class="chart-legend">
+                <span><i class="legend-accidents"></i> Accidents <b>(×1,000)</b></span>
+                <span><i class="legend-fatalities"></i> Fatalities <b>(×1,000)</b></span>
+              </div>
+              <div class="trend-chart" id="trend-chart" aria-label="National road accidents and fatalities chart 2020 to 2024"></div>
+              <div class="chart-foot">
+                <span>Accidents rose 31% from the 2020 low</span>
+                <span class="foot-value">488k <small>reported in 2024</small></span>
+              </div>
+            </section>
+
+            <section class="panel risk-panel">
+              <div class="panel-header">
+                <div><h2>Network risk</h2><p>Aggregated state fatalities · 2024</p></div>
+                <span class="risk-score">HIGH</span>
+              </div>
+              <div class="risk-map" role="img" aria-label="Stylized India network risk visualization">
+                <div class="map-grid"></div>
+                <div class="india-shape">
+                  <i class="risk-point p1"></i><i class="risk-point p2"></i><i class="risk-point p3"></i>
+                  <i class="risk-point p4"></i><i class="risk-point p5"></i><i class="risk-point p6"></i>
+                  <span class="map-label ml1">UP</span><span class="map-label ml2">MH</span><span class="map-label ml3">TN</span>
+                </div>
+                <span class="map-resolution">STATE-LEVEL AGGREGATES · NOT GPS</span>
+                <span class="north-mark">N ↑</span>
+              </div>
+              <div class="map-legend">
+                <span><i class="risk-red"></i> High</span>
+                <span><i class="risk-orange"></i> Elevated</span>
+                <span><i class="risk-yellow"></i> Moderate</span>
+                <span><i class="risk-green"></i> Lower</span>
+              </div>
+            </section>
+
+            <section class="panel state-panel">
+              <div class="panel-header">
+                <div><h2 data-i18n="states_title">Highest fatality burden</h2><p>Fatalities by state · 2024</p></div>
+                <button class="text-button" data-section="Analytics" type="button">View all ↗</button>
+              </div>
+              <div class="state-list" id="state-list-overview"></div>
+              <p class="panel-footnote">Reported fatalities · change from 2023</p>
+            </section>
+
+            <section class="panel nodes-panel">
+              <div class="panel-header">
+                <div><h2>Edge network</h2><p>Vehicle sensor + ML risk score</p></div>
+                <span class="node-live"><i></i> 12 online</span>
+              </div>
+              <div class="sensor-row">
+                <div class="sensor-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+                <div class="sensor-desc">
+                  <b>AEGIS node 07 <span>DEMO</span></b>
+                  <small>Expressway corridor · simulated</small>
+                </div>
+                <div class="sensor-speed">68 <small>km/h</small></div>
+              </div>
+              <div class="sensor-readings">
+                <div><span>Visibility</span><b>180 m</b></div>
+                <div><span>Traffic</span><b>Moderate</b></div>
+                <div><span>ML risk index</span><b class="moderate" id="overview-ml-badge">Scoring…</b></div>
+              </div>
+              <button class="simulate-button" id="sos-btn-overview" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                <span data-i18n="sos_btn">Trigger demo SOS</span>
+              </button>
+              <p class="simulation-note">In a live vehicle, onboard crash-detection hardware opens this SOS alert automatically. Respond within 10 seconds.</p>
+            </section>
+          </div>
+
+          <section class="bottom-row">
+            <div class="cities-panel">
+              <div class="panel-header">
+                <div><h2 data-i18n="cities_title">City snapshot</h2><p>Selected Indian cities · reported 2024</p></div>
+                <button class="text-button" data-section="Analytics" type="button">Explore analytics ↗</button>
+              </div>
+              <div class="city-grid" id="city-grid-overview"></div>
+            </div>
+            <div class="quick-action">
+              <div class="quick-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+              </div>
+              <div><b>ML Risk Predictor</b><span>Run real-time driving risk inference.</span></div>
+              <button aria-label="Open ML Risk Lab" data-section="ML" type="button">↗</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ── DRIVER ── -->
+        <div id="section-Driver" class="section-content" style="display:none">
+          <div class="feature-grid">
+            <section class="panel driver-panel">
+              <div class="panel-header">
+                <div><h2>Plan your journey</h2><p>Route lookup uses public OpenStreetMap services when available.</p></div>
+                <span class="source-tag">LIVE SEARCH</span>
+              </div>
+              <label class="input-label" for="destination">Destination</label>
+              <div class="route-input">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <input id="destination" value="India Gate, New Delhi" aria-label="Destination" />
+                <button id="search-route-btn" type="button">Search</button>
+              </div>
+              <div class="driver-map" id="driver-map-wrap">
+                <div id="driver-osm-map" class="osm-map-box" aria-label="Interactive OpenStreetMap route view"></div>
+                <div class="map-caption" id="driver-map-caption">Demo location · New Delhi</div>
+              </div>
+              <div class="location-row">
+                <div><b>Your location</b><small id="location-label">Demo location · not your actual position</small></div>
+                <button class="outline-button" id="use-gps-btn" type="button">Use my location</button>
+              </div>
+              <div class="driver-stats">
+                <div><small>ROUTE DISTANCE</small><b id="driver-route-dist">Enter destination</b></div>
+                <div><small>ML CORRIDOR SCORE</small><b id="driver-ml-score">Evaluating…</b></div>
+                <div><small>TRAVEL TIME (OSRM)</small><b id="driver-route-eta">Ready</b></div>
+              </div>
+            </section>
+
+            <section class="panel safety-panel">
+              <div class="panel-header">
+                <div><h2>Safety monitor</h2><p>Edge rules · ML-assisted risk scoring</p></div>
+                <span class="node-live"><i></i> ACTIVE</span>
+              </div>
+              <div class="speed-gauge"><span>68</span><small>km/h</small></div>
+              <div class="speed-recommend"><span>Visibility 180 m</span><b>Max 70 km/h</b></div>
+              <div class="safety-rule"><span>Visibility rule</span><small>Advisory · simulated</small></div>
+              <div class="driver-ml-banner">
+                <div><small>ML MODEL VERDICT</small><b id="driver-ml-verdict">Running inference…</b></div>
+                <button class="outline-button" data-section="ML" type="button">Tune in ML Lab</button>
+              </div>
+              <button class="simulate-button" id="sos-btn-driver" type="button" style="margin-top:12px">
+                <span data-i18n="sos_btn">Trigger demo SOS</span>
+              </button>
+              <p class="simulation-note">No real-time traffic or hardware accident feed connected.</p>
+            </section>
+          </div>
+        </div>
+
+        <!-- ── AUTHORITY ── -->
+        <div id="section-Authority" class="section-content" style="display:none">
+          <div class="metric-grid" id="metric-grid-authority"></div>
+          <div class="dashboard-grid">
+            <section class="panel state-panel">
+              <div class="panel-header">
+                <div><h2>State fatality comparison</h2><p>Reported MoRTH data · 2024</p></div>
+                <span class="source-tag">OFFICIAL REPORT</span>
+              </div>
+              <div class="state-list" id="state-list-authority"></div>
+            </section>
+            <section class="panel nodes-panel">
+              <div class="panel-header">
+                <div><h2>Incident feed</h2><p>Events shared across workspaces</p></div>
+                <span class="node-live"><i></i> LIVE</span>
+              </div>
+              <div id="authority-feed"></div>
+              <div class="approval-box">
+                <b>Infrastructure controls</b>
+                <p>Speed signs and repair actions require human review. No physical infrastructure is connected.</p>
+                <button class="outline-button" id="review-approvals-btn" type="button">Review approvals</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ── HOSPITALS ── -->
+        <div id="section-Hospitals" class="section-content" style="display:none">
+          <div class="feature-grid">
+            <section class="panel hospitals-panel">
+              <div class="panel-header">
+                <div><h2>Nearby care facilities</h2><p>OpenStreetMap Overpass · 5 km search radius</p></div>
+                <button class="outline-button" id="discover-btn" type="button">Discover nearby</button>
+              </div>
+              <div class="facility-location">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="facility-location-label">Demo coordinates · New Delhi</span>
+                <span class="source-tag" id="facility-source-tag">OPENSTREETMAP</span>
+              </div>
+              <div id="hospitals-osm-map" class="osm-map-box osm-map-hospitals" aria-label="Nearby hospitals OpenStreetMap"></div>
+              <div id="hospitals-container">
+                <div class="empty-feed">
+                  <b>Ready to discover facilities</b>
+                  <span>Results come from OpenStreetMap, not a curated emergency directory. Internet access is required.</span>
+                </div>
+              </div>
+              <p class="simulation-note">Capacity, trauma capability and emergency acceptance are not available from this source.</p>
+            </section>
+
+            <section class="panel incident-side">
+              <div class="panel-header"><div><h2>Response status</h2><p>Simulated coordination only</p></div></div>
+              <div id="response-status">
+                <div class="empty-feed"><b>No active response</b><span>Generated demo SOS incidents will appear here.</span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ── ANALYTICS ── -->
+        <div id="section-Analytics" class="section-content" style="display:none">
+          <div class="metric-grid" id="metric-grid-analytics"></div>
+          <div class="dashboard-grid analytics-grid">
+            <section class="panel trend-panel">
+              <div class="panel-header">
+                <div><h2>2024 fatalities by state</h2><p>All 36 States &amp; UTs · parsed from MoRTH CSV</p></div>
+                <span class="source-tag">REPORTED DATA</span>
+              </div>
+              <div class="state-list" id="state-list-analytics" style="max-height:390px;overflow-y:auto;padding-right:4px"></div>
+            </section>
+
+            <section class="panel state-panel">
+              <div class="panel-header"><div><h2>Major city crashes</h2><p>50-city MoRTH report · 2024</p></div></div>
+              <div class="city-ranking" id="city-ranking-analytics"></div>
+              <p class="panel-footnote">The supplied city dataset covers 50 cities, not all urban areas.</p>
+            </section>
+
+            <section class="panel source-panel">
+              <div class="panel-header"><div><h2>MPU-6050 IMU &amp; GPS Telemetry</h2><p>road_accident_imu_dataset_8000.csv · 8,000 sensor records</p></div><span class="source-tag">IMU DATASET</span></div>
+              <div id="imu-analytics-body"><div class="empty-feed"><b>Loading IMU dataset stats…</b></div></div>
+            </section>
+
+            <section class="panel source-panel">
+              <div class="panel-header"><div><h2>Data notes</h2><p>Interpretation and limitations</p></div></div>
+              <ul>
+                <li>National annual figures: MoRTH report, 2020–2024 (`data/raw/national-2020-2024.csv`).</li>
+                <li>State fatality counts and 50-city tables are loaded directly from `data/raw/*.csv` by Python.</li>
+                <li>MPU-6050 IMU + NEO-6M GPS crash dataset (`road_accident_imu_dataset_8000.csv`, 8,000 rows) is integrated into both Analytics and ML training.</li>
+                <li>The ML Risk Lab trains on 12,000 unified samples (8,000 IMU records + 4,000 augmented boundary telemetry records).</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <!-- ── ML RISK LAB ── -->
+        <div id="section-ML" class="section-content" style="display:none">
+          <div class="metric-grid" id="metric-grid-ml"></div>
+
+          <div class="ml-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div><h2>Real-Time Crash Risk Predictor</h2><p>Tuned Gradient Boosting Pipeline · Python scikit-learn</p></div>
+                <span id="ml-status-badge" class="source-tag">LOADING…</span>
+              </div>
+              <div class="ml-form">
+                <div class="ml-field">
+                  <label>Vehicle speed (km/h) <strong id="ml-speed-val">68 km/h</strong></label>
+                  <input type="range" id="ml-speed" min="10" max="145" value="68" />
+                </div>
+                <div class="ml-field">
+                  <label>Visibility (metres) <strong id="ml-vis-val">180 m</strong></label>
+                  <input type="range" id="ml-vis" min="20" max="1000" value="180" />
+                </div>
+                <div class="ml-field">
+                  <label>Time of day <strong id="ml-hour-val">21:00</strong></label>
+                  <input type="range" id="ml-hour" min="0" max="23" value="21" />
+                </div>
+                <div class="ml-row-2">
+                  <div class="ml-field">
+                    <label>Road type</label>
+                    <select id="ml-road">
+                      <option value="city">City road</option>
+                      <option value="highway" selected>National highway</option>
+                      <option value="mountain">Mountain road</option>
+                    </select>
+                  </div>
+                  <div class="ml-field">
+                    <label>Traffic density</label>
+                    <select id="ml-traffic">
+                      <option value="low">Low</option>
+                      <option value="moderate" selected>Moderate</option>
+                      <option value="heavy">Heavy</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ml-field">
+                  <label>State fatality context (MoRTH 2024)</label>
+                  <select id="ml-state"><option value="">— National average —</option></select>
+                </div>
+                <div class="ml-field">
+                  <label>MPU-6050 Motion Intensity (m/s²) <strong id="ml-motion-val">9.73 m/s²</strong></label>
+                  <input type="range" id="ml-motion" min="8.5" max="15.5" step="0.05" value="9.73" />
+                </div>
+                <div class="ml-toggle-row">
+                  <label class="ml-toggle-label"><input type="checkbox" id="ml-rain" /> Rain / wet road</label>
+                  <label class="ml-toggle-label"><input type="checkbox" id="ml-fog" /> Dense fog</label>
+                  <label class="ml-toggle-label"><input type="checkbox" id="ml-fatigue" /> Driver fatigue</label>
+                </div>
+                <div class="ml-row-2" style="margin-bottom:6px">
+                  <button class="outline-button" id="ml-preset-normal" type="button">Load Normal IMU</button>
+                  <button class="outline-button" id="ml-preset-crash" type="button">Load Crash Impact IMU</button>
+                </div>
+                <button class="simulate-button" id="ml-predict-btn" type="button">Predict Risk Score</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div><h2>ML Inference &amp; Explainability</h2><p>Probability calibrated against OOF optimal threshold</p></div>
+                <span class="source-tag" id="ml-verdict-tag">READY</span>
+              </div>
+              <div id="ml-result-container">
+                <div class="empty-feed"><b>Awaiting telemetry</b><span>Adjust driving conditions and click "Predict Risk Score".</span></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="ml-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div><h2>4-Model Stratified CV Benchmark</h2><p>5-Fold Cross-Validation + Held-Out Test Evaluation</p></div>
+                <span class="source-tag">SCIKIT-LEARN</span>
+              </div>
+              <div id="ml-benchmark-container"><div class="empty-feed"><b>Loading benchmark…</b></div></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div><h2>Permutation Feature Importance &amp; Confusion Matrix</h2><p>Top predictive signals on held-out test set</p></div>
+                <span class="source-tag">EXPLAINABILITY</span>
+              </div>
+              <div id="ml-explain-container"><div class="empty-feed"><b>Loading feature importance…</b></div></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div><h2>Batch Scenario Comparison</h2><p>Evaluate 5 driving scenarios simultaneously through the ML Pipeline</p></div>
+              <button class="outline-button" id="run-batch-btn" type="button">Run batch test</button>
+            </div>
+            <div id="batch-results"><div class="empty-feed" style="min-height:110px"><b>Click "Run batch test" to benchmark scenarios</b></div></div>
+          </section>
+        </div>
+
+        <footer class="page-footer">
+          <div><span class="footer-brand">AEGIS·V2X</span><span>Road intelligence for safer journeys · Python + HTML/CSS/JS</span></div>
+          <span data-i18n="footer_source">Source: MoRTH annual report, 2024 · No live government feed connected</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── SOS COUNTDOWN OVERLAY ── -->
+  <div id="sos-overlay" class="sos-screen-overlay" role="alertdialog" aria-modal="true" aria-labelledby="sos-title" style="display:none">
+    <section class="sos-screen-card">
+      <div class="sos-screen-eyebrow"><i></i> VEHICLE EMERGENCY DETECTION</div>
+      <h2 id="sos-title">Possible accident detected</h2>
+      <p>Onboard crash-detection hardware detected a possible impact. In a live vehicle, this alert appears automatically. Please confirm you&apos;re safe within 10 seconds.</p>
+      <div class="sos-countdown-ring" role="timer" aria-live="assertive" aria-atomic="true">
+        <strong id="sos-count">10</strong><small>SECONDS</small>
+      </div>
+      <p class="sos-screen-demo-note">DEMO FLOW · Alerts and dispatches are simulated only</p>
+      <button class="sos-screen-confirm" id="sos-safe-btn" type="button" data-i18n="sos_safe">I’m OK — cancel alert</button>
+      <small class="sos-screen-hint">No response? The demo will show a family and nearby-hospital alert, then an ambulance status.</small>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/js/aegis.js"></script>
+</body>
+</html>

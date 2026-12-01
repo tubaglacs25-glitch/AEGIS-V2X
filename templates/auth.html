@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS·V2X — {{ 'Create account' if mode == 'sign-up' else 'Sign in' }}</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/static/css/globals.css" />
+  <link rel="stylesheet" href="/static/css/aegis.css" />
+</head>
+<body data-auth-mode="{{ mode }}">
+  <main class="auth-screen">
+    <div class="auth-ambient" aria-hidden="true"></div>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <a href="/" class="auth-brand">
+        <span class="auth-emblem">A</span>
+        <span>AEGIS<span>·</span>V2X</span>
+      </a>
+      <p class="auth-eyebrow">CONNECTED ROAD SAFETY</p>
+      <h1 id="auth-title">{{ 'Join the network.' if mode == 'sign-up' else 'Welcome back.' }}</h1>
+      <p class="auth-description">{{ 'Create your secure AEGIS command account.' if mode == 'sign-up' else 'Sign in to your AEGIS command workspace.' }}</p>
+
+      <a href="/" class="auth-demo-link">
+        Explore the full demo without signing in
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+
+      <form class="auth-form" id="auth-form" style="margin-top:20px">
+        {% if mode == 'sign-up' %}
+        <label class="auth-field">
+          <span>Full name</span>
+          <input id="auth-name" name="name" autocomplete="name" required maxlength="80" placeholder="Your name" />
+        </label>
+        {% endif %}
+
+        <label class="auth-field">
+          <span>Email address</span>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@company.com" />
+        </label>
+
+        <label class="auth-field">
+          <span>Password</span>
+          <span class="auth-password-control">
+            <input id="auth-password" name="password" type="password"
+              autocomplete="{{ 'new-password' if mode == 'sign-up' else 'current-password' }}"
+              {% if mode == 'sign-up' %}minlength="8"{% endif %}
+              maxlength="128" required
+              placeholder="{{ 'At least 8 characters' if mode == 'sign-up' else 'Enter your password' }}" />
+            <button class="auth-password-toggle" id="toggle-pw" type="button" aria-label="Show password" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+
+        <p class="auth-error" id="auth-error" role="alert" style="display:none"></p>
+
+        <button class="auth-submit" id="auth-submit" type="submit">
+          <span id="auth-submit-text">{{ 'Create account' if mode == 'sign-up' else 'Sign in' }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        {{ 'Already have an account?' if mode == 'sign-up' else 'New to AEGIS?' }}
+        <a href="{{ '/sign-in' if mode == 'sign-up' else '/sign-up' }}">{{ 'Sign in' if mode == 'sign-up' else 'Create an account' }}</a>
+      </p>
+
+      <div class="auth-assurance">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        <span>Protected with Werkzeug hashed sessions</span>
+      </div>
+    </section>
+
+    <aside class="auth-story" aria-label="AEGIS road safety mission">
+      <div class="auth-story-mark">
+        <div class="story-road"><i></i><i></i><i></i></div>
+        <div class="story-signal signal-1"></div>
+        <div class="story-signal signal-2"></div>
+        <div class="story-signal signal-3"></div>
+      </div>
+      <div>
+        <span class="auth-story-label">SEE THE RISK. CHANGE THE OUTCOME.</span>
+        <p>Every journey deserves<br />a safer way forward.</p>
+      </div>
+      <span class="auth-story-foot">INTELLIGENT ROAD SAFETY &amp; EMERGENCY RESPONSE</span>
+    </aside>
+  </main>
+  <script src="/static/js/auth.js"></script>
+</body>
+</html>
